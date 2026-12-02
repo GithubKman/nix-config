@@ -7,43 +7,47 @@
 
       home-manager.users.${config.my.username} = {
         home.packages = with pkgs; [
-          nerd-fonts.jetbrains-mono
           _1password-cli
           _1password-gui
           audacity
           calibre
-          claude-code
           chromium
+          claude-code
           dig
           discord
           fd
-          tree-sitter
-          musescore
-          gnumake
-          gcc
-          flatpak
-          ffmpeg
           feh
-          jellyfin-desktop
+          ffmpeg
+          flatpak
+          fzf
+          gcc
           gh
           git-filter-repo
+          gnumake
           herdr
+          jellyfin-desktop
+          keepassxc
           libnotify
+          musescore
+          nerd-fonts.jetbrains-mono
+          ngrok
+          nix-search-tv
           opencode
+          piper
+          qalculate-qt
           qbittorrent
           ripgrep
           swaybg
+          thunderbird
           thunar
           timg
           tree
+          tree-sitter
           unzip
-          keepassxc
-          piper
-          ngrok
-          qalculate-qt
           vesktop
           vlc
           wiremix
+          xdg-utils
           xeyes
         ];
 

@@ -711,6 +711,33 @@ do
 
     stylua = {}, -- Used to format Lua code
 
+    -- Nix. nixd/nixfmt come from the flake devShell (`nix develop` / direnv), not the system.
+    -- When the project root is a flake, point nixd at its nixpkgs and NixOS/home-manager options.
+    nixd = {
+      before_init = function(_, config)
+        local root = config.root_dir
+        if not (root and vim.uv.fs_stat(root .. '/flake.nix')) then return end
+        -- git+file only copies tracked files (a bare path copies everything, incl. unreadable dirs)
+        local ref = vim.uv.fs_stat(root .. '/.git') and ('git+file://' .. root) or root
+        local flake = string.format('(builtins.getFlake %q)', ref)
+        local host = flake .. '.nixosConfigurations.' .. vim.fn.hostname()
+        config.settings = vim.tbl_deep_extend('force', config.settings or {}, {
+          nixd = {
+            nixpkgs = { expr = string.format('import %s.inputs.nixpkgs { }', flake) },
+            options = {
+              nixos = { expr = host .. '.options' },
+              home_manager = { expr = host .. '.options.home-manager.users.type.getSubOptions [ ]' },
+            },
+          },
+        })
+      end,
+      settings = {
+        nixd = {
+          formatting = { command = { 'nixfmt' } },
+        },
+      },
+    },
+
     -- Special Lua Config, as recommended by neovim help docs
     lua_ls = {
       on_init = function(client)
@@ -814,6 +841,7 @@ do
     },
     -- You can also specify external formatters in here.
     formatters_by_ft = {
+      nix = { 'nixfmt' },
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
       -- python = { "isort", "black" },
@@ -922,7 +950,7 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'nix', 'query', 'vim', 'vimdoc' }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer
