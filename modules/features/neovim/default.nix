@@ -1,40 +1,88 @@
 {
-  # Neovim with the kickstart-based config from ./config.
-  # Plugins are still installed at runtime by `vim.pack`, which needs to write
-  # ~/.config/nvim/nvim-pack-lock.json. So instead of linking the whole directory
-  # into the read-only store, only init.lua and lua/ are linked and the
-  # directory itself (and the lockfile) stays writable.
+  # Neovim, fully managed by home-manager:
+  # - plugins (and their native parts / treesitter parsers) are built by Nix
+  #   and put on the packpath, nothing is downloaded at runtime
+  # - ./config/init.lua becomes home-manager's init.lua
+  # - LSP servers and CLI tools are added to neovim's PATH only
   flake.nixosModules.neovim =
-    { config, lib, pkgs, ... }:
+    { config, pkgs, ... }:
     {
       home-manager.users.${config.my.username} = {
-        home.sessionVariables.EDITOR = "nvim";
-
         programs.neovim = {
           enable = true;
-          # Don't let home-manager write init.lua; ours is linked below
-          sideloadInitLua = true;
+          defaultEditor = true; # EDITOR + VISUAL
+
+          # Written to ~/.config/nvim/init.lua. Kept as a real Lua file so it
+          # stays editable with lua_ls/stylua; plugin configs that other
+          # modules add via `plugins.*.config` are appended after it.
+          initLua = builtins.readFile ./config/init.lua;
+
+          plugins = with pkgs.vimPlugins; [
+            # UI / core UX
+            guess-indent-nvim
+            gitsigns-nvim
+            which-key-nvim
+            tokyonight-nvim
+            todo-comments-nvim
+            mini-nvim
+
+            # Search & navigation
+            plenary-nvim
+            telescope-nvim
+            telescope-ui-select-nvim
+            telescope-fzf-native-nvim
+
+            # LSP / formatting
+            fidget-nvim
+            nvim-lspconfig
+            conform-nvim
+
+            # Completion & snippets
+            luasnip
+            blink-cmp
+
+            # Parsers are compiled here instead of by :TSInstall at runtime.
+            # Use `nvim-treesitter.withAllGrammars` to get every language.
+            (nvim-treesitter.withPlugins (
+              p: with p; [
+                bash
+                c
+                cpp
+                diff
+                html
+                json
+                lua
+                luadoc
+                markdown
+                markdown_inline
+                nix
+                query
+                rust
+                toml
+                vim
+                vimdoc
+              ]
+            ))
+          ];
+
+          # Only on neovim's PATH, not the user profile
           extraPackages = with pkgs; [
-            # LSPs / formatters (Mason is skipped on NixOS, see init.lua)
+            # LSPs / formatters (nixd + nixfmt come from the flake devshell)
             rust-analyzer
             clang-tools
             lua-language-server
             stylua
-            # Needed by vim.pack build hooks and nvim-treesitter
-            tree-sitter
-            gcc
-            gnumake
+            # Telescope
             ripgrep
             fd
           ];
         };
 
+        # The colorscheme is set in init.lua (tokyonight). Stylix's target would
+        # append a mini.base16 setup after init.lua and override it.
+        stylix.targets.neovim.enable = false;
+
         xdg.configFile = {
-          # sideloadInitLua disables this file in home-manager; we provide our own
-          "nvim/init.lua" = {
-            enable = lib.mkForce true;
-            source = ./config/init.lua;
-          };
           "nvim/.stylua.toml".source = ./config/.stylua.toml;
           "nvim/lua" = {
             source = ./config/lua;

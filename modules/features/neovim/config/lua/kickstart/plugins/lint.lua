@@ -1,10 +1,10 @@
 -- Linting
 
-vim.pack.add { 'https://github.com/mfussenegger/nvim-lint' }
+-- Requires `nvim-lint` in programs.neovim.plugins (default.nix)
 
 local lint = require 'lint'
 lint.linters_by_ft = {
-  markdown = { 'markdownlint' }, -- Make sure to install `markdownlint` via mason / npm
+  markdown = { 'markdownlint' }, -- Make sure to install `markdownlint` via extraPackages (pkgs.markdownlint-cli)
 }
 
 -- To allow other plugins to add linters to require('lint').linters_by_ft,
