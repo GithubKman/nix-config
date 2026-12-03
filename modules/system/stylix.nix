@@ -33,8 +33,6 @@
           gtk.enable = true;
           x11.enable = true;
         };
-        stylix.targets.wayprompt.enable = false;
-
         gtk = {
           enable = true;
           gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
