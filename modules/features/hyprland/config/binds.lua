@@ -48,6 +48,10 @@ hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd(noctalia_ipc .. "volume-up"))
 hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd(noctalia_ipc .. "volume-down"))
 hl.bind("XF86AudioMute",         hl.dsp.exec_cmd(noctalia_ipc .. "volume-mute"))
 hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd(noctalia_ipc .. "mic-mute"))
+-- Mic volume (Keychron Launch6/Launch7)
+hl.bind("XF86Launch6",  hl.dsp.exec_cmd(noctalia_ipc .. "mic-volume-up"))
+hl.bind("XF86Launch7",  hl.dsp.exec_cmd(noctalia_ipc .. "mic-volume-down"))
+
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(noctalia_ipc .. "brightness-up"))
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctalia_ipc .. "brightness-down"))
 

@@ -17,7 +17,7 @@
       user
       home-manager
       stylix
-      input
+      keychron
 
       # features
       shell
