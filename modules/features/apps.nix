@@ -22,6 +22,7 @@
           fzf
           gcc
           gh
+          gimp
           git-filter-repo
           gnumake
           herdr
@@ -43,6 +44,7 @@
           timg
           tree
           tree-sitter
+          usbutils
           unzip
           vesktop
           vlc

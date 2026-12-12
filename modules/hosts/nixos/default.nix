@@ -17,6 +17,7 @@
       user
       home-manager
       stylix
+      input
 
       # features
       shell
