@@ -30,11 +30,11 @@
             fish_vi_key_bindings
             abbr -a vim nvim
             abbr -a gac "git add . && git commit -m"
-            function fish_greeting
-              if test $(string split -f1 " " $(stty size)) -gt 26 && test $(string split -f2 " " $(stty size)) -gt 124
-                fastfetch
-              end
-            end
+            #function fish_greeting
+            #  if test $(string split -f1 " " $(stty size)) -gt 26 && test $(string split -f2 " " $(stty size)) -gt 124
+            #    fastfetch
+            #  end
+            #end
             direnv hook fish | source
           '';
         };
